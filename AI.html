@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GramArogya - Advanced AI Health Detection</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #2c7bb6;
+            --secondary: #4cb0c7;
+            --accent: #ff6b6b;
+            --success: #4ecdc4;
+            --warning: #ffd166;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --gray: #6c757d;
+            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --header-height: 70px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding-top: var(--header-height);
+        }
+
+        /* Header Styles */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--header-height);
+            background: white;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            padding: 0 30px;
+            z-index: 1000;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            font-size: 2rem;
+            color: var(--primary);
+        }
+
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(120deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+            margin-left: 50px;
+        }
+
+        .nav-link {
+            color: var(--gray);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--primary);
+        }
+
+        .user-menu {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 30px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--card-shadow);
+            padding: 25px;
+            height: fit-content;
+        }
+
+        .sidebar-title {
+            font-size: 1.2rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: var(--light);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 5px 0;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        .quick-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* Main Content */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        /* Card Styles */
+        .card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--card-shadow);
+            padding: 25px;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ai-badge {
+            background: linear-gradient(120deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        /* Form Styles */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .input-group input, .input-group select, .input-group textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus, .input-group select:focus, .input-group textarea:focus {
+            border-color: var(--secondary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(76, 176, 199, 0.2);
+        }
+
+        /* Symptom Body Map */
+        .body-map-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 20px 0;
+        }
+
+        .body-map {
+            width: 200px;
+            height: 400px;
+            background: #f8fafc;
+            border-radius: 100px;
+            position: relative;
+            margin: 20px 0;
+        }
+
+        .body-area {
+            position: absolute;
+            background: rgba(76, 176, 199, 0.1);
+            border: 1px solid rgba(76, 176, 199, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .body-area:hover, .body-area.active {
+            background: rgba(76, 176, 199, 0.3);
+        }
+
+        .body-area.head { width: 80px; height: 80px; top: 20px; left: 60px; }
+        .body-area.chest { width: 100px; height: 120px; top: 100px; left: 50px; }
+        .body-area.abdomen { width: 120px; height: 100px; top: 220px; left: 40px; }
+        .body-area.limb { width: 60px; height: 60px; }
+        .body-area.left-arm { top: 130px; left: 10px; }
+        .body-area.right-arm { top: 130px; left: 130px; }
+        .body-area.left-leg { top: 320px; left: 50px; }
+        .body-area.right-leg { top: 320px; left: 90px; }
+
+        /* Button Styles */
+        .btn {
+            padding: 14px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(120deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(120deg, #2369a0, #3a9cb1);
+            box-shadow: 0 4px 12px rgba(44, 123, 182, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f0f7ff;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: #e0eeff;
+        }
+
+        /* Results Section */
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .disease-card {
+            background: #f8fafc;
+            border-left: 4px solid var(--secondary);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .disease-name {
+            font-size: 1.2rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .risk-bar {
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 5px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        .risk-level {
+            height: 100%;
+            border-radius: 5px;
+        }
+
+        .risk-low { background: #48bb78; width: 30%; }
+        .risk-medium { background: #ecc94b; width: 60%; }
+        .risk-high { background: #f56565; width: 85%; }
+
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            margin-top: 20px;
+        }
+
+        .recommendations {
+            margin-top: 15px;
+        }
+
+        .recommendations h4 {
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        .recommendations ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        .recommendations li {
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .recommendations li:before {
+            content: "•";
+            color: var(--secondary);
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+
+        /* API Key Input */
+        .api-key-container {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .api-key-input {
+            display: flex;
+            gap: 10px;
+        }
+
+        .api-key-input input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background: var(--success);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transform: translateX(100vw);
+            transition: transform 0.4s ease;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.error {
+            background: var(--accent);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 30px;
+            color: var(--gray);
+            font-size: 0.9rem;
+            background: white;
+            border-top: 1px solid #eee;
+        }
+
+        /* Page Sections */
+        .page-section {
+            display: none;
+        }
+
+        .page-section.active {
+            display: block;
+        }
+
+        /* Patients Table */
+        .patients-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .patients-table th, .patients-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .patients-table th {
+            background-color: #f8fafc;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .patients-table tr:hover {
+            background-color: #f1f5f9;
+        }
+
+        /* Analytics Charts */
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        /* Settings Panel */
+        .settings-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        /* Settings Checkbox */
+        .settings-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            transition: background 0.3s;
+        }
+
+        .settings-checkbox:hover {
+            background: #f1f5f9;
+        }
+
+        .settings-checkbox input {
+            width: auto;
+            margin: 0;
+        }
+
+        /* Patient Detail Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                display: none;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .analytics-grid, .settings-panel {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .card-title {
+                font-size: 1.2rem;
+            }
+            
+            .api-key-input {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <div class="logo-icon"><i class="fas fa-laptop-medical"></i></div>
+            <div class="logo-text">GramArogya</div>
+        </div>
+        
+        <div class="nav-links">
+            <a class="nav-link active" data-page="dashboard"><i class="fas fa-home"></i> Dashboard</a>
+            <a class="nav-link" data-page="patients"><i class="fas fa-users"></i> Patients</a>
+            <a class="nav-link" data-page="analytics"><i class="fas fa-chart-line"></i> Analytics</a>
+            <a class="nav-link" data-page="settings"><i class="fas fa-cog"></i> Settings</a>
+        </div>
+        
+        <div class="user-menu">
+            <div class="user-notification">
+                <i class="fas fa-bell"></i>
+            </div>
+            <div class="user-avatar">
+                <img src="https://ui-avatars.com/api/?name=Health+Worker&background=4cb0c7&color=fff" alt="User" style="width: 40px; height: 40px; border-radius: 50%;">
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <aside class="sidebar">
+            <h2 class="sidebar-title"><i class="fas fa-chart-pie"></i> Health Overview</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value">128</div>
+                    <div class="stat-label">Patients Today</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">74%</div>
+                    <div class="stat-label">AI Accuracy</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">18</div>
+                    <div class="stat-label">High Risk Cases</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">92%</div>
+                    <div class="stat-label">Satisfaction</div>
+                </div>
+            </div>
+            
+            <h2 class="sidebar-title"><i class="fas fa-bolt"></i> Quick Actions</h2>
+            <div class="quick-actions">
+                <button class="btn btn-secondary" id="newPatientBtn"><i class="fas fa-plus"></i> New Patient</button>
+                <button class="btn btn-secondary" id="generateReportBtn"><i class="fas fa-file-medical"></i> Generate Report</button>
+                <button class="btn btn-secondary" id="syncDataBtn"><i class="fas fa-sync"></i> Sync Data</button>
+                <button class="btn btn-secondary" id="helpBtn"><i class="fas fa-question-circle"></i> Help</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <!-- Dashboard Page -->
+            <div id="dashboard-page" class="page-section active">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fas fa-user-injured"></i> Patient Information</h2>
+                    </div>
+                    
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label for="patientName">Full Name</label>
+                            <input type="text" id="patientName" placeholder="Enter patient's full name">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="patientAge">Age</label>
+                            <input type="number" id="patientAge" placeholder="Age">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="patientGender">Gender</label>
+                            <select id="patientGender">
+                                <option value="">Select gender</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="patientVillage">Village/Community</label>
+                            <input type="text" id="patientVillage" placeholder="Enter village name">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="patientPhone">Contact Number</label>
+                            <input type="tel" id="patientPhone" placeholder="Enter phone number">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="patientHistory">Medical History</label>
+                            <select id="patientHistory">
+                                <option value="">Select medical history</option>
+                                <option value="diabetes">Diabetes</option>
+                                <option value="hypertension">Hypertension</option>
+                                <option value="asthma">Asthma</option>
+                                <option value="none">None</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fas fa-stethoscope"></i> Symptoms & Health Assessment</h2>
+                    </div>
+                    
+                    <div class="body-map-container">
+                        <h3>Select affected areas on the body</h3>
+                        <div class="body-map">
+                            <div class="body-area head" data-area="head"><i class="fas fa-plus"></i></div>
+                            <div class="body-area chest" data-area="chest"><i class="fas fa-plus"></i></div>
+                            <div class="body-area abdomen" data-area="abdomen"><i class="fas fa-plus"></i></div>
+                            <div class="body-area limb left-arm" data-area="left-arm"><i class="fas fa-plus"></i></div>
+                            <div class="body-area limb right-arm" data-area="right-arm"><i class="fas fa-plus"></i></div>
+                            <div class="body-area limb left-leg" data-area="left-leg"><i class="fas fa-plus"></i></div>
+                            <div class="body-area limb right-leg" data-area="right-leg"><i class="fas fa-plus"></i></div>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="symptoms">Specific Symptoms</label>
+                        <textarea id="symptoms" placeholder="Describe symptoms in detail..."></textarea>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="vitals">Vital Signs</label>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px;">
+                            <input type="text" id="bpInput" placeholder="BP (e.g., 120/80)">
+                            <input type="text" id="tempInput" placeholder="Temp (e.g., 98.6°F)">
+                            <input type="text" id="pulseInput" placeholder="Pulse (e.g., 72 bpm)">
+                        </div>
+                    </div>
+                    
+                    <div class="api-key-container">
+                        <h3><i class="fas fa-key"></i> OpenAI API Integration</h3>
+                        <p style="margin: 10px 0; font-size: 0.9rem;">Enter your OpenAI API key to enable advanced AI analysis (simulated in this demo)</p>
+                        <div class="api-key-input">
+                            <input type="password" id="apiKey" placeholder="sk-...">
+                            <button class="btn btn-secondary" id="saveApiKey"><i class="fas fa-save"></i> Save Key</button>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-primary" id="analyzeBtn">
+                        <i class="fas fa-brain"></i> Analyze with AI
+                    </button>
+                </div>
+                
+                <div class="card" id="resultsCard" style="display: none;">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fas fa-diagnoses"></i> AI Analysis Results</h2>
+                        <div class="ai-badge">Powered by OpenAI API</div>
+                    </div>
+                    
+                    <div id="aiAnalysisResult">
+                        <!-- Results will be populated here by JavaScript -->
+                    </div>
+                    
+                    <div class="chart-container">
+                        <canvas id="healthChart" width="400" height="200"></canvas>
+                    </div>
+                    
+                    <div style="margin-top: 30px; display: flex; gap: 15px; flex-wrap: wrap;">
+                        <button class="btn btn-primary" id="downloadBtn">
+                            <i class="fas fa-download"></i> Download Health Report
+                        </button>
+                        <button class="btn btn-secondary" id="telemedicineBtn">
+                            <i class="fas fa-video"></i> Start Telemedicine Consultation
+                        </button>
+                        <button class="btn btn-secondary" id="prescriptionBtn">
+                            <i class="fas fa-pills"></i> Generate Prescription
+                        </button>
+                        <button class="btn btn-secondary" id="newAnalysisBtn">
+                            <i class="fas fa-redo"></i> New Analysis
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Patients Page -->
+            <div id="patients-page" class="page-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fas fa-users"></i> Patient Records</h2>
+                        <button class="btn btn-primary" id="addPatientBtn"><i class="fas fa-plus"></i> Add New Patient</button>
+                    </div>
+                    
+                    <div class="input-group">
+                        <input type="text" id="patientSearch" placeholder="Search patients..." style="max-width: 300px;">
+                    </div>
+                    
+                    <table class="patients-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Age</th>
+                                <th>Village</th>
+                                <th>Last Visit</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Rajesh Kumar</td>
+                                <td>45</td>
+                                <td>Shivpur</td>
+                                <td>2023-10-15</td>
+                                <td><span style="color: #48bb78;">Healthy</span></td>
+                                <td>
+                                    <button class="btn btn-secondary view-patient" data-patient="Rajesh Kumar" style="padding: 5px 10px; font-size: 14px;">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Sunita Patel</td>
+                                <td>62</td>
+                                <td>Devgarh</td>
+                                <td>2023-10-18</td>
+                                <td><span style="color: #ecc94b;">Moderate Risk</span></td>
+                                <td>
+                                    <button class="btn btn-secondary view-patient" data-patient="Sunita Patel" style="padding: 5px 10px; font-size: 14px;">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Vikram Singh</td>
+                                <td>38</td>
+                                <td>Shivpur</td>
+                                <td>2023-10-20</td>
+                                <td><span style="color: #f56565;">High Risk</span></td>
+                                <td>
+                                    <button class="btn btn-secondary view-patient" data-patient="Vikram Singh" style="padding: 5px 10px; font-size: 14px;">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Lata Devi</td>
+                                <td>29</td>
+                                <td>Ranipur</td>
+                                <td>2023-10-19</td>
+                                <td><span style="color: #48bb78;">Healthy</span></td>
+                                <td>
+                                    <button class="btn btn-secondary view-patient" data-patient="Lata Devi" style="padding: 5px 10px; font-size: 14px;">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Amir Khan</td>
+                                <td>54</td>
+                                <td>Devgarh</td>
+                                <td>2023-10-17</td>
+                                <td><span style="color: #ecc94b;">Moderate Risk</span></td>
+                                <td>
+                                    <button class="btn btn-secondary view-patient" data-patient="Amir Khan" style="padding: 5px 10px; font-size: 14px;">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Analytics Page -->
+            <div id="analytics-page" class="page-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fas fa-chart-line"></i> Health Analytics</h2>
+                        <div class="ai-badge">Real-time Data</div>
+                    </div>
+                    
+                    <div class="analytics-grid">
+                        <div class="chart-container">
+                            <h3>Disease Prevalence</h3>
+                            <canvas id="diseaseChart" width="400" height="300"></canvas>
+                        </div>
+                        
+                        <div class="chart-container">
+                            <h3>Patient Demographics</h3>
+                            <canvas id="demographicsChart" width="400" height="300"></canvas>
+                        </div>
+                        
+                        <div class="chart-container">
+                            <h3>Monthly Screening Trends</h3>
+                            <canvas id="screeningChart" width="400" height="300"></canvas>
+                        </div>
+                        
+                        <div class="chart-container">
+                            <h3>Risk Level Distribution</h3>
+                            <canvas id="riskChart" width="400" height="300"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Page -->
+            <div id="settings-page" class="page-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fas fa-cog"></i> System Settings</h2>
+                    </div>
+                    
+                    <div class="settings-panel">
+                        <div class="card">
+                            <h3 class="card-title"><i class="fas fa-user-shield"></i> Account Settings</h3>
+                            <div class="input-group">
+                                <label for="username">Username</label>
+                                <input type="text" id="username" value="health_worker" placeholder="Username">
+                            </div>
+                            <div class="input-group">
+                                <label for="email">Email Address</label>
+                                <input type="email" id="email" value="worker@gramarogya.org" placeholder="Email">
+                            </div>
+                            <div class="input-group">
+                                <label for="password">Change Password</label>
+                                <input type="password" id="password" placeholder="New password">
+                            </div>
+                            <button class="btn btn-primary" id="updateAccountBtn">Update Account</button>
+                        </div>
+                        
+                        <div class="card">
+                            <h3 class="card-title"><i class="fas fa-bell"></i> Notification Preferences</h3>
+                            <div class="settings-checkbox">
+                                <input type="checkbox" id="emailNotifications" checked>
+                                <label for="emailNotifications">Email Notifications</label>
+                            </div>
+                            <div class="settings-checkbox">
+                                <input type="checkbox" id="highRiskAlerts" checked>
+                                <label for="highRiskAlerts">High-Risk Alerts</label>
+                            </div>
+                            <div class="settings-checkbox">
+                                <input type="checkbox" id="weeklyReports">
+                                <label for="weeklyReports">Weekly Reports</label>
+                            </div>
+                            <div class="settings-checkbox">
+                                <input type="checkbox" id="systemUpdates" checked>
+                                <label for="systemUpdates">System Updates</label>
+                            </div>
+                            <button class="btn btn-primary" id="savePreferencesBtn">Save Preferences</button>
+                        </div>
+                        
+                        <div class="card">
+                            <h3 class="card-title"><i class="fas fa-database"></i> Data Management</h3>
+                            <div class="input-group">
+                                <label for="autoBackup">Auto Backup</label>
+                                <select id="autoBackup">
+                                    <option value="daily">Daily</option>
+                                    <option value="weekly" selected>Weekly</option>
+                                    <option value="monthly">Monthly</option>
+                                    <option value="never">Never</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label for="dataRetention">Data Retention Period</label>
+                                <select id="dataRetention">
+                                    <option value="30">30 days</option>
+                                    <option value="90">90 days</option>
+                                    <option value="365" selected>1 year</option>
+                                    <option value="forever">Forever</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-secondary" id="exportDataBtn"><i class="fas fa-download"></i> Export Data</button>
+                            <button class="btn btn-secondary" id="clearCacheBtn" style="margin-top: 10px;"><i class="fas fa-trash"></i> Clear Cache</button>
+                        </div>
+                        
+                        <div class="card">
+                            <h3 class="card-title"><i class="fas fa-paint-brush"></i> Appearance</h3>
+                            <div class="input-group">
+                                <label for="theme">Theme</label>
+                                <select id="theme">
+                                    <option value="light" selected>Light</option>
+                                    <option value="dark">Dark</option>
+                                    <option value="auto">Auto (System)</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label for="fontSize">Font Size</label>
+                                <select id="fontSize">
+                                    <option value="small">Small</option>
+                                    <option value="medium" selected>Medium</option>
+                                    <option value="large">Large</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label for="language">Language</label>
+                                <select id="language">
+                                    <option value="en" selected>English</option>
+                                    <option value="hi">Hindi</option>
+                                    <option value="ta">Tamil</option>
+                                    <option value="te">Telugu</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary" id="applyAppearanceBtn">Apply Changes</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Patient Detail Modal -->
+    <div class="modal" id="patientModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalPatientName">Patient Details</h2>
+                <button class="close-modal" id="closeModal">&times;</button>
+            </div>
+            <div id="modalPatientContent">
+                <!-- Patient details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>GramArogya Seva - Advanced AI-Powered Health Detection for Rural Communities</p>
+        <p>© 2023 GramArogya Health Initiative. All rights reserved. | <a href="#">Privacy Policy</a> | <a href="#">Terms of Service</a></p>
+    </div>
+    
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notificationText">Health report downloaded successfully!</span>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize body map interaction
+            const bodyAreas = document.querySelectorAll('.body-area');
+            bodyAreas.forEach(area => {
+                area.addEventListener('click', function() {
+                    this.classList.toggle('active');
+                    // Add symptom based on body area
+                    const areaName = this.getAttribute('data-area');
+                    const symptomsTextarea = document.getElementById('symptoms');
+                    const currentSymptoms = symptomsTextarea.value;
+                    
+                    let symptomText = '';
+                    switch(areaName) {
+                        case 'head':
+                            symptomText = 'Headache, dizziness';
+                            break;
+                        case 'chest':
+                            symptomText = 'Chest pain, shortness of breath';
+                            break;
+                        case 'abdomen':
+                            symptomText = 'Abdominal pain, nausea';
+                            break;
+                        case 'left-arm':
+                        case 'right-arm':
+                            symptomText = 'Arm pain, weakness';
+                            break;
+                        case 'left-leg':
+                        case 'right-leg':
+                            symptomText = 'Leg pain, swelling';
+                            break;
+                    }
+                    
+                    if (this.classList.contains('active')) {
+                        symptomsTextarea.value = currentSymptoms ? `${currentSymptoms}, ${symptomText}` : symptomText;
+                    } else {
+                        symptomsTextarea.value = currentSymptoms.replace(symptomText, '').replace(', ,', ',').trim();
+                    }
+                });
+            });
+            
+            // Initialize health chart
+            const ctx = document.getElementById('healthChart').getContext('2d');
+            let healthChart = null;
+            
+            // Initialize analytics charts
+            const diseaseCtx = document.getElementById('diseaseChart').getContext('2d');
+            const demographicsCtx = document.getElementById('demographicsChart').getContext('2d');
+            const screeningCtx = document.getElementById('screeningChart').getContext('2d');
+            const riskCtx = document.getElementById('riskChart').getContext('2d');
+            
+            let diseaseChart = null;
+            let demographicsChart = null;
+            let screeningChart = null;
+            let riskChart = null;
+            
+            // Navigation functionality
+            const navLinks = document.querySelectorAll('.nav-link');
+            const pageSections = document.querySelectorAll('.page-section');
+            
+            navLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    const targetPage = this.getAttribute('data-page');
+                    
+                    // Update active navigation link
+                    navLinks.forEach(navLink => navLink.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show target page section
+                    pageSections.forEach(section => section.classList.remove('active'));
+                    document.getElementById(`${targetPage}-page`).classList.add('active');
+                    
+                    // Initialize charts if navigating to analytics page
+                    if (targetPage === 'analytics') {
+                        setTimeout(initializeAnalyticsCharts, 100);
+                    }
+                });
+            });
+            
+            // Patient view functionality
+            const viewButtons = document.querySelectorAll('.view-patient');
+            const patientModal = document.getElementById('patientModal');
+            const modalPatientName = document.getElementById('modalPatientName');
+            const modalPatientContent = document.getElementById('modalPatientContent');
+            const closeModal = document.getElementById('closeModal');
+            
+            viewButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const patientName = this.getAttribute('data-patient');
+                    showPatientDetails(patientName);
+                });
+            });
+            
+            closeModal.addEventListener('click', function() {
+                patientModal.style.display = 'none';
+            });
+            
+            // Close modal if clicked outside
+            window.addEventListener('click', function(event) {
+                if (event.target === patientModal) {
+                    patientModal.style.display = 'none';
+                }
+            });
+            
+            function showPatientDetails(patientName) {
+                // Set patient name in modal
+                modalPatientName.textContent = `${patientName}'s Details`;
+                
+                // Generate patient details content
+                let patientDetails = '';
+                
+                switch(patientName) {
+                    case 'Rajesh Kumar':
+                        patientDetails = `
+                            <div class="input-group">
+                                <label>Age</label>
+                                <p>45 years</p>
+                            </div>
+                            <div class="input-group">
+                                <label>Village</label>
+                                <p>Shivpur</p>
+                            </div>
+                            <div class="input-group">
+                                <label>Last Visit</label>
+                                <p>October 15, 2023</p>
+                            </div>
+                            <div class="input-group">
+                                <label>Status</label>
+                                <p style="color: #48bb78;">Healthy</p>
+                            </div>
+                            <div class="input-group">
+                                <label>Medical History</label>
+                                <p>None reported</p>
+                            </div>
+                            <div class="input-group">
+                                <label>Last Assessment</label>
+                                <p>No significant health issues detected. Recommended annual checkup.</p>
+                            </div>
+                        `;
+                        break;
+                    case 'Sunita Patel':
+                        patientDetails = `
+                            <div class="input-group">
+                                <label>Age</label>
+                                <p>62 years</p>
+                            </div>
+                            <div class="input-group">
+                                <label>Village</label>
+                                <p>Devgarh</p>
+                            </div>
+                            <div class="input-group">
+                                <label>Last Visit</label>
+                                <p>October 18, 2023</p>
+                            </div>
+                            <div class="input-group">
+                                <label>Status</label>
+                                <p style="color: #ecc94b;">Moderate Risk</p>
+                            </div>
+                            <div class="input-group">
+                                <label>Medical History</label>
+                                <p>Hypertension, borderline diabetes</p>
+                            </div>
+                            <div class="input-group">
+                                <label>Last Assessment</label>
+                                <p>Elevated blood pressure readings. Recommended lifestyle modifications and follow-up in 2 weeks.</p>
+                            </div>
+                        `;
+                        break;
+                    case 'Vikram Singh':
+                        patientDetails = `
+                            <div class="input-group">
+                                <label>Age</label>
+                                <p>38 years</p>
+                            </div>
+                            <div class="input-group">
+                                <label>Village</label>
+                                <p>Shivpur</p>
+                            </div>
+                            <div class="input-group">
+                                <label>Last Visit</label>
+                                <p>October 20, 2023</p>
+                            </div>
+                            <div class="input-group">
+                                <label>Status</label>
+                                <p style="color: #f56565;">High Risk</p>
+                            </div>
+                            <div class="input-group">
+                                <label>Medical History</label>
+                                <p>Family history of cardiac disease</p>
+                            </div>
+                            <div class="input-group">
+                                <label>Last Assessment</label>
+                                <p>ECG abnormalities detected. Recommended referral to cardiologist and further testing.</p>
+                            </div>
+                        `;
+                        break;
+                    default:
+                        patientDetails = `
+                            <div class="input-group">
+                                <label>Status</label>
+                                <p>Patient details not available</p>
+                            </div>
+                        `;
+                }
+                
+                modalPatientContent.innerHTML = patientDetails;
+                patientModal.style.display = 'flex';
+            }
+            
+            // Settings functionality
+            document.getElementById('updateAccountBtn').addEventListener('click', function() {
+                showNotification('Account settings updated successfully');
+            });
+            
+            document.getElementById('savePreferencesBtn').addEventListener('click', function() {
+                showNotification('Notification preferences saved');
+            });
+            
+            document.getElementById('exportDataBtn').addEventListener('click', function() {
+                showNotification('Data export started. You will receive an email when it is ready.');
+            });
+            
+            document.getElementById('clearCacheBtn').addEventListener('click', function() {
+                showNotification('Cache cleared successfully');
+            });
+            
+            document.getElementById('applyAppearanceBtn').addEventListener('click', function() {
+                showNotification('Appearance settings applied');
+            });
+            
+            // Add new patient button
+            document.getElementById('addPatientBtn').addEventListener('click', function() {
+                showNotification('Add new patient form opened');
+            });
+            
+            // Patient search functionality
+            document.getElementById('patientSearch').addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                const rows = document.querySelectorAll('.patients-table tbody tr');
+                
+                rows.forEach(row => {
+                    const name = row.cells[0].textContent.toLowerCase();
+                    const village = row.cells[2].textContent.toLowerCase();
+                    
+                    if (name.includes(searchTerm) || village.includes(searchTerm)) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+            
+            function initializeAnalyticsCharts() {
+                // Destroy existing charts if they exist
+                if (diseaseChart) diseaseChart.destroy();
+                if (demographicsChart) demographicsChart.destroy();
+                if (screeningChart) screeningChart.destroy();
+                if (riskChart) riskChart.destroy();
+                
+                // Disease Prevalence Chart
+                diseaseChart = new Chart(diseaseCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Diabetes', 'Hypertension', 'Respiratory', 'Cardiac', 'Anemia'],
+                        datasets: [{
+                            label: 'Cases Detected',
+                            data: [65, 48, 32, 28, 45],
+                            backgroundColor: 'rgba(76, 176, 199, 0.7)',
+                            borderColor: 'rgba(76, 176, 199, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Number of Cases'
+                                }
+                            }
+                        }
+                    }
+                });
+                
+                // Demographics Chart
+                demographicsChart = new Chart(demographicsCtx, {
+                    type: 'pie',
+                    data: {
+                        labels: ['18-30', '31-45', '46-60', '60+'],
+                        datasets: [{
+                            data: [25, 35, 28, 12],
+                            backgroundColor: [
+                                'rgba(76, 176, 199, 0.7)',
+                                'rgba(44, 123, 182, 0.7)',
+                                'rgba(33, 158, 188, 0.7)',
+                                'rgba(24, 100, 171, 0.7)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Age Distribution'
+                            }
+                        }
+                    }
+                });
+                
+                // Screening Trends Chart
+                screeningChart = new Chart(screeningCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'],
+                        datasets: [{
+                            label: 'Screenings Conducted',
+                            data: [85, 112, 98, 125, 147, 132, 165, 158, 172, 190],
+                            fill: false,
+                            borderColor: 'rgba(76, 176, 199, 1)',
+                            tension: 0.1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Number of Screenings'
+                                }
+                            }
+                        }
+                    }
+                });
+                
+                // Risk Distribution Chart
+                riskChart = new Chart(riskCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Low Risk', 'Moderate Risk', 'High Risk'],
+                        datasets: [{
+                            data: [65, 25, 10],
+                            backgroundColor: [
+                                'rgba(72, 187, 120, 0.7)',
+                                'rgba(236, 201, 75, 0.7)',
+                                'rgba(245, 101, 101, 0.7)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // API Key handling
+            const apiKeyInput = document.getElementById('apiKey');
+            const saveApiKeyBtn = document.getElementById('saveApiKey');
+            
+            saveApiKeyBtn.addEventListener('click', function() {
+                const apiKey = apiKeyInput.value;
+                if (apiKey && apiKey.startsWith('sk-')) {
+                    // In a real app, you would securely store this
+                    localStorage.setItem('openai_api_key', apiKey);
+                    showNotification('API key saved successfully!');
+                } else {
+                    showNotification('Please enter a valid OpenAI API key', true);
+                }
+            });
+            
+            // Check for existing API key
+            const savedApiKey = localStorage.getItem('openai_api_key');
+            if (savedApiKey) {
+                apiKeyInput.value = savedApiKey;
+            }
+            
+            // Sidebar button functionality
+            document.getElementById('newPatientBtn').addEventListener('click', function() {
+                // Reset form
+                document.getElementById('patientName').value = '';
+                document.getElementById('patientAge').value = '';
+                document.getElementById('patientGender').value = '';
+                document.getElementById('patientVillage').value = '';
+                document.getElementById('patientPhone').value = '';
+                document.getElementById('patientHistory').value = '';
+                document.getElementById('symptoms').value = '';
+                document.getElementById('bpInput').value = '';
+                document.getElementById('tempInput').value = '';
+                document.getElementById('pulseInput').value = '';
+                
+                // Reset body map
+                bodyAreas.forEach(area => {
+                    area.classList.remove('active');
+                });
+                
+                // Hide results
+                document.getElementById('resultsCard').style.display = 'none';
+                
+                showNotification('New patient form reset');
+            });
+            
+            document.getElementById('generateReportBtn').addEventListener('click', function() {
+                showNotification('Generating community health report...');
+            });
+            
+            document.getElementById('syncDataBtn').addEventListener('click', function() {
+                showNotification('Syncing data with central server...');
+            });
+            
+            document.getElementById('helpBtn').addEventListener('click', function() {
+                showNotification('Opening help documentation...');
+            });
+            
+            // Analysis button functionality
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const telemedicineBtn = document.getElementById('telemedicineBtn');
+            const prescriptionBtn = document.getElementById('prescriptionBtn');
+            const newAnalysisBtn = document.getElementById('newAnalysisBtn');
+            const resultsCard = document.getElementById('resultsCard');
+            const aiAnalysisResult = document.getElementById('aiAnalysisResult');
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notificationText');
+            
+            analyzeBtn.addEventListener('click', function() {
+                const patientName = document.getElementById('patientName').value;
+                const symptoms = document.getElementById('symptoms').value;
+                const apiKey = apiKeyInput.value;
+                
+                if (!patientName) {
+                    showNotification('Please enter patient name before analysis', true);
+                    return;
+                }
+                
+                if (!symptoms) {
+                    showNotification('Please describe the symptoms', true);
+                    return;
+                }
+                
+                if (!apiKey || !apiKey.startsWith('sk-')) {
+                    showNotification('Please enter a valid OpenAI API key', true);
+                    return;
+                }
+                
+                // Simulate processing delay with animation
+                analyzeBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing with OpenAI...';
+                analyzeBtn.disabled = true;
+                
+                // Simulate API call to OpenAI
+                simulateOpenAIApiCall(patientName, symptoms)
+                    .then(analysis => {
+                        displayAnalysisResults(analysis);
+                        resultsCard.style.display = 'block';
+                        analyzeBtn.innerHTML = '<i class="fas fa-brain"></i> Analyze with AI';
+                        analyzeBtn.disabled = false;
+                        
+                        // Scroll to results
+                        resultsCard.scrollIntoView({ behavior: 'smooth' });
+                        
+                        showNotification('AI analysis completed successfully for ' + patientName);
+                    })
+                    .catch(error => {
+                        analyzeBtn.innerHTML = '<i class="fas fa-brain"></i> Analyze with AI';
+                        analyzeBtn.disabled = false;
+                        showNotification('Error in analysis: ' + error.message, true);
+                    });
+            });
+            
+            // New Analysis button
+            newAnalysisBtn.addEventListener('click', function() {
+                resultsCard.style.display = 'none';
+                showNotification('Ready for new analysis');
+            });
+            
+            // Simulate OpenAI API call
+            function simulateOpenAIApiCall(patientName, symptoms) {
+                return new Promise((resolve, reject) => {
+                    // Simulate API delay
+                    setTimeout(() => {
+                        // This is a simulation - in a real app, you would call the OpenAI API
+                        try {
+                            // Simulate different responses based on symptoms
+                            const analysis = generateAnalysisBasedOnSymptoms(patientName, symptoms);
+                            resolve(analysis);
+                        } catch (error) {
+                            reject(error);
+                        }
+                    }, 3000);
+                });
+            }
+            
+            function generateAnalysisBasedOnSymptoms(patientName, symptoms) {
+                // This is a simulation of what the OpenAI API might return
+                // In a real application, this would be the actual API response
+                
+                const symptomsLower = symptoms.toLowerCase();
+                let analysis = {
+                    summary: "",
+                    diseases: [],
+                    recommendations: []
+                };
+                
+                // Generate analysis based on symptoms
+                if (symptomsLower.includes('fever') && symptomsLower.includes('cough')) {
+                    analysis.summary = `Based on the symptoms described, ${patientName} appears to have a respiratory infection. The combination of fever and cough suggests a possible viral or bacterial infection.`;
+                    analysis.diseases = [
+                        { name: 'Respiratory Infection', risk: 80, description: 'Potential viral or bacterial infection affecting the respiratory system.' },
+                        { name: 'Influenza', risk: 65, description: 'Viral infection causing fever, cough, and body aches.' },
+                        { name: 'Pneumonia', risk: 40, description: 'Possible lung infection that may require medical attention.' }
+                    ];
+                    analysis.recommendations = [
+                        'Rest and hydrate well',
+                        'Monitor temperature regularly',
+                        'Consider over-the-counter fever reducers',
+                        'If symptoms persist beyond 3 days, consult a healthcare provider',
+                        'Consider chest X-ray if cough worsens'
+                    ];
+                } else if (symptomsLower.includes('chest') && symptomsLower.includes('pain')) {
+                    analysis.summary = `${patientName}'s symptoms indicate possible cardiovascular concerns. Chest pain should always be taken seriously and evaluated promptly.`;
+                    analysis.diseases = [
+                        { name: 'Angina', risk: 70, description: 'Chest pain caused by reduced blood flow to the heart.' },
+                        { name: 'Acid Reflux', risk: 50, description: 'Stomach acid backing up into the esophagus causing pain.' },
+                        { name: 'Musculoskeletal Pain', risk: 30, description: 'Pain originating from muscles or bones in the chest area.' }
+                    ];
+                    analysis.recommendations = [
+                        'Seek medical evaluation immediately for chest pain',
+                        'Avoid strenuous activity until evaluated',
+                        'Monitor for shortness of breath or radiating pain',
+                        'Consider ECG and cardiac enzyme tests'
+                    ];
+                } else if (symptomsLower.includes('headache') && symptomsLower.includes('vision')) {
+                    analysis.summary = `The symptoms described by ${patientName} suggest possible neurological or optical concerns. Headaches with vision changes should be evaluated.`;
+                    analysis.diseases = [
+                        { name: 'Migraine', risk: 75, description: 'Neurological condition causing headaches and sensory disturbances.' },
+                        { name: 'Hypertension', risk: 60, description: 'High blood pressure can cause headaches and vision issues.' },
+                        { name: 'Eye Strain', risk: 40, description: 'Fatigue of eye muscles causing headaches and vision changes.' }
+                    ];
+                    analysis.recommendations = [
+                        'Rest in a dark, quiet room',
+                        'Monitor blood pressure',
+                        'Schedule an eye examination',
+                        'Consider brain imaging if symptoms persist or worsen'
+                    ];
+                } else {
+                    // General analysis for unspecified symptoms
+                    analysis.summary = `Based on the symptoms described, ${patientName} may be experiencing a general health concern. More specific information would allow for a more precise assessment.`;
+                    analysis.diseases = [
+                        { name: 'General Infection', risk: 50, description: 'Possible viral or bacterial infection.' },
+                        { name: 'Stress-Related Condition', risk: 40, description: 'Physical manifestations of stress or anxiety.' },
+                        { name: 'Nutritional Deficiency', risk: 30, description: 'Possible lack of essential vitamins or minerals.' }
+                    ];
+                    analysis.recommendations = [
+                        'Maintain hydration and rest',
+                        'Monitor symptoms for changes',
+                        'Consider blood tests for comprehensive health assessment',
+                        'Follow up if symptoms persist beyond a week'
+                    ];
+                }
+                
+                return analysis;
+            }
+            
+            function displayAnalysisResults(analysis) {
+                let html = `
+                    <div class="results-summary">
+                        <h3>AI Analysis Summary</h3>
+                        <p>${analysis.summary}</p>
+                    </div>
+                    <div class="results-grid">
+                `;
+                
+                analysis.diseases.forEach(disease => {
+                    let riskClass = 'risk-low';
+                    if (disease.risk >= 70) riskClass = 'risk-high';
+                    else if (disease.risk >= 40) riskClass = 'risk-medium';
+                    
+                    html += `
+                        <div class="disease-card">
+                            <h3 class="disease-name">${disease.name} <span class="risk-score">${disease.risk}/100</span></h3>
+                            <p>${disease.description}</p>
+                            <div class="risk-bar">
+                                <div class="risk-level ${riskClass}" style="width: ${disease.risk}%"></div>
+                            </div>
+                            <div class="recommendations">
+                                <h4>Recommendations:</h4>
+                                <ul>
+                    `;
+                    
+                    // Add 2-3 recommendations specific to this disease
+                    analysis.recommendations.slice(0, 3).forEach(rec => {
+                        html += `<li>${rec}</li>`;
+                    });
+                    
+                    html += `
+                                </ul>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                html += `</div>`;
+                
+                aiAnalysisResult.innerHTML = html;
+                
+                // Update chart
+                if (healthChart) {
+                    healthChart.destroy();
+                }
+                
+                const labels = analysis.diseases.map(d => d.name);
+                const data = analysis.diseases.map(d => d.risk);
+                
+                healthChart = new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Disease Risk Assessment',
+                            data: data,
+                            backgroundColor: 'rgba(76, 176, 199, 0.2)',
+                            borderColor: 'rgba(76, 176, 199, 1)',
+                            pointBackgroundColor: 'rgba(76, 176, 199, 1)',
+                            pointBorderColor: '#fff',
+                            pointHoverBackgroundColor: '#fff',
+                            pointHoverBorderColor: 'rgba(76, 176, 199, 1)'
+                        }]
+                    },
+                    options: {
+                        elements: {
+                            line: {
+                                tension: 0.2
+                            }
+                        },
+                        scales: {
+                            r: {
+                                angleLines: {
+                                    display: true
+                                },
+                                suggestedMin: 0,
+                                suggestedMax: 100
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // Download health report
+            downloadBtn.addEventListener('click', function() {
+                const patientName = document.getElementById('patientName').value;
+                
+                if (!patientName) {
+                    showNotification('Please enter patient name before downloading report', true);
+                    return;
+                }
+                
+                showNotification(`Health report for ${patientName} downloaded successfully`);
+            });
+            
+            // Telemedicine consultation
+            telemedicineBtn.addEventListener('click', function() {
+                showNotification('Connecting to a healthcare professional...');
+            });
+            
+            // Generate prescription
+            prescriptionBtn.addEventListener('click', function() {
+                showNotification('Generating prescription template...');
+            });
+            
+            // Show notification function
+            function showNotification(message, isError = false) {
+                notificationText.textContent = message;
+                notification.className = 'notification';
+                if (isError) {
+                    notification.classList.add('error');
+                }
+                notification.classList.add('show');
+                
+                setTimeout(function() {
+                    notification.classList.remove('show');
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>
